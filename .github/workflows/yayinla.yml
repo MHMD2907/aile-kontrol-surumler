@@ -1,0 +1,25 @@
+# surum: 1.0.0 - apk/ klasorune konan APK'lari surum.txt'deki numarayla Release olarak yayinlar
+name: Surum yayinla
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'surum.txt' ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Surum numarasini oku
+        id: s
+        run: echo "no=$(tr -d '[:space:]' < surum.txt)" >> "$GITHUB_OUTPUT"
+      - name: Release olustur
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.s.outputs.no }}
+          name: v${{ steps.s.outputs.no }}
+          body: "Çocuk ve ebeveyn uygulaması v${{ steps.s.outputs.no }}"
+          files: apk/*.apk
+          make_latest: true
